@@ -7,10 +7,13 @@ const args = process.argv.slice(2);
 
 const message = args.find((arg) => !arg.startsWith("--"));
 
-const flag = args.find((arg) => arg.startsWith("--"))?.slice(2) ?? "revision";
+const flag =
+  args.find((arg) => arg.startsWith("--"))?.slice(2) ?? "revision";
 
 if (!message) {
-  console.error('Usage: bun release.ts "commit message" [--major|--minor|--patch|--revision]');
+  console.error(
+    'Usage: bun release.ts "commit message" [--major|--minor|--patch|--revision]',
+  );
   process.exit(1);
 }
 
@@ -52,9 +55,19 @@ await writeFile(
 
 console.log(`Version bumped: ${nextVersion}`);
 
-// Git commit & push
-await $`git add package.json`;
+// Git commit all changes
+await $`git add .`;
 await $`git commit -m ${message}`;
-await $`git push`;
 
-console.log(`🚀 Released ${nextVersion}`);
+// Create Git tag
+const tag = `v${nextVersion}`;
+
+await $`git tag ${tag}`;
+
+console.log(`Created tag: ${tag}`);
+
+// Push commit and tag
+await $`git push origin HEAD`;
+await $`git push origin ${tag}`;
+
+console.log(`🚀 Released ${tag}`);

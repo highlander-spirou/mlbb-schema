@@ -2,7 +2,7 @@ import z from "zod"
 
 export const banTurnEvent = z.object({
     key: z.literal("banTurn"),
-    value: z.number().int()
+    value: z.int()
 })
 
 export const gameChangeEvent = z.object({

@@ -15,3 +15,7 @@ export const gameChangeEvent = z.object({
 export const serverSendSchema = z.discriminatedUnion("eventType", [
     gameChangeEvent
 ])
+
+export type TBanTurnEvent = z.infer<typeof banTurnEvent>
+export type TGameChangeEvent = z.infer<typeof gameChangeEvent>
+export type TServerSendSchema = z.infer<typeof serverSendSchema>

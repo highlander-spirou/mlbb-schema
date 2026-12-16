@@ -5,10 +5,16 @@ export const banTurnEvent = z.object({
     value: z.int()
 })
 
+export const banList = z.object({
+    key: z.literal("banList"),
+    value: z.tuple([z.array(z.int()), z.array(z.int())])
+})
+
 export const gameChangeEvent = z.object({
     eventType: z.literal("game_change"),
     data: z.discriminatedUnion("key", [
-        banTurnEvent
+        banTurnEvent,
+        banList
     ])
 })
 

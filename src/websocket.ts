@@ -12,19 +12,98 @@ export const banList = z.object({
     value: z.tuple([z.array(z.int()), z.array(z.int())])
 })
 
+export const pickTurn = z.object({
+    key: z.literal("pickTurn"),
+    value: z.int(),
+})
+
+
+export const playerValueSchemas = {
+    dmgTaken: z.int(),
+    dmgDealt: z.int(),
+    heal: z.int(),
+    towerDmg: z.int(),
+    reviveCooldown: z.int(),
+    ultCooldown: z.int(),
+    spellCooldown: z.int(),
+    isDead: z.boolean(),
+    kills: z.int(),
+    deaths: z.int(),
+    assists: z.int(),
+    items: z.array(z.int()),
+    goldMap: z.record(z.string(), z.number()),
+    cc: z.int(),
+    maxHp: z.int(),
+    hp: z.int(),
+    maxMp: z.int(),
+    mp: z.int(),
+}
+
+export type TPlayerData = {
+    [K in keyof typeof playerValueSchemas]: z.infer<(typeof playerValueSchemas)[K]>
+}
+
+function playerField<K extends keyof TPlayerData>(key: K) {
+    return z.object({ playerName: z.string(), key: z.literal(key), value: playerValueSchemas[key] })
+}
+
+export const playerChangeSchema = z.discriminatedUnion("key", [
+    playerField("dmgTaken"),
+    playerField("dmgDealt"),
+    playerField("heal"),
+    playerField("towerDmg"),
+    playerField("reviveCooldown"),
+    playerField("ultCooldown"),
+    playerField("spellCooldown"),
+    playerField("isDead"),
+    playerField("kills"),
+    playerField("deaths"),
+    playerField("assists"),
+    playerField("items"),
+    playerField("goldMap"),
+    playerField("cc"),
+    playerField("maxHp"),
+    playerField("hp"),
+    playerField("maxMp"),
+    playerField("mp"),
+])
+
+export const campChangeSchema = z.object({
+    campId: z.union([z.literal(0), z.literal(1)]),
+    key: z.string(),
+    value: z.int(),
+})
+
+export const campChangeEvent = z.object({
+    eventType: z.literal("camp_change"),
+    data: z.array(campChangeSchema),
+})
+
+export const playerChangeEvent = z.object({
+    eventType: z.literal("player_change"),
+    data: z.array(playerChangeSchema),
+})
+
 export const gameChangeEvent = z.object({
     eventType: z.literal("game_change"),
     data: z.discriminatedUnion("key", [
         banTurnEvent,
-        banList
+        banList,
+        pickTurn
     ])
 })
 
 export const serverSendSchema = z.discriminatedUnion("eventType", [
-    gameChangeEvent
+    gameChangeEvent,
+    campChangeEvent,
+    playerChangeEvent,
 ])
 
 export type TBanTurnEvent = z.infer<typeof banTurnEvent>
 export type TBanList = z.infer<typeof banList>
 export type TGameChangeEvent = z.infer<typeof gameChangeEvent>
+export type TCampChange = z.infer<typeof campChangeSchema>
+export type TPlayerChange = z.infer<typeof playerChangeSchema>
+export type TCampChangeEvent = z.infer<typeof campChangeEvent>
+export type TPlayerChangeEvent = z.infer<typeof playerChangeEvent>
 export type TServerSendSchema = z.infer<typeof serverSendSchema>

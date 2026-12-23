@@ -93,10 +93,16 @@ export const gameChangeEvent = z.object({
     ])
 })
 
+export const matchCreatedEvent = z.object({
+    eventType: z.literal("match_created"),
+    data: z.object({ players: z.array(z.object({ name: z.string(), role: z.string() })) }),
+})
+
 export const serverSendSchema = z.discriminatedUnion("eventType", [
     gameChangeEvent,
     campChangeEvent,
     playerChangeEvent,
+    matchCreatedEvent,
 ])
 
 export type TBanTurnEvent = z.infer<typeof banTurnEvent>
@@ -106,4 +112,5 @@ export type TCampChange = z.infer<typeof campChangeSchema>
 export type TPlayerChange = z.infer<typeof playerChangeSchema>
 export type TCampChangeEvent = z.infer<typeof campChangeEvent>
 export type TPlayerChangeEvent = z.infer<typeof playerChangeEvent>
+export type TMatchCreatedEvent = z.infer<typeof matchCreatedEvent>
 export type TServerSendSchema = z.infer<typeof serverSendSchema>

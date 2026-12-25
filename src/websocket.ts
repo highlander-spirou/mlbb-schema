@@ -99,11 +99,25 @@ export const matchCreatedEvent = z.object({
     data: z.object({ players: z.array(z.object({ name: z.string(), role: z.string() })) }),
 })
 
+export const damageBoardEvent = z.discriminatedUnion("active", [
+    z.object({
+        eventType: z.literal("damage_board"),
+        active: z.literal(true),
+        gameTime: z.number(),
+        startingDamage: z.record(z.string(), z.int()),
+    }),
+    z.object({
+        eventType: z.literal("damage_board"),
+        active: z.literal(false),
+    }),
+])
+
 export const serverSendSchema = z.discriminatedUnion("eventType", [
     gameChangeEvent,
     campChangeEvent,
     playerChangeEvent,
     matchCreatedEvent,
+    damageBoardEvent,
 ])
 
 export type TBanTurnEvent = z.infer<typeof banTurnEvent>
@@ -114,4 +128,5 @@ export type TPlayerChange = z.infer<typeof playerChangeSchema>
 export type TCampChangeEvent = z.infer<typeof campChangeEvent>
 export type TPlayerChangeEvent = z.infer<typeof playerChangeEvent>
 export type TMatchCreatedEvent = z.infer<typeof matchCreatedEvent>
+export type TDamageBoardEvent = z.infer<typeof damageBoardEvent>
 export type TServerSendSchema = z.infer<typeof serverSendSchema>

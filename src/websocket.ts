@@ -17,6 +17,16 @@ export const pickTurn = z.object({
     value: z.int(),
 })
 
+export const pickChange = z.object({
+    name: z.string(),
+    pick: z.int(),
+})
+
+export const pickChangeEvent = z.object({
+    eventType: z.literal("pick_change"),
+    data: z.array(pickChange),
+})
+
 
 export const playerValueSchemas = {
     dmgTaken: z.int(),
@@ -118,6 +128,7 @@ export const serverSendSchema = z.discriminatedUnion("eventType", [
     playerChangeEvent,
     matchCreatedEvent,
     damageBoardEvent,
+    pickChangeEvent,
 ])
 
 export type TBanTurnEvent = z.infer<typeof banTurnEvent>
@@ -129,4 +140,6 @@ export type TCampChangeEvent = z.infer<typeof campChangeEvent>
 export type TPlayerChangeEvent = z.infer<typeof playerChangeEvent>
 export type TMatchCreatedEvent = z.infer<typeof matchCreatedEvent>
 export type TDamageBoardEvent = z.infer<typeof damageBoardEvent>
+export type TPickChange = z.infer<typeof pickChange>
+export type TPickChangeEvent = z.infer<typeof pickChangeEvent>
 export type TServerSendSchema = z.infer<typeof serverSendSchema>

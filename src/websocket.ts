@@ -29,6 +29,8 @@ export const pickChangeEvent = z.object({
 
 
 export const playerValueSchemas = {
+    level: z.int().nullable(),
+    spell: z.int(),
     dmgTaken: z.int(),
     dmgDealt: z.int(),
     heal: z.int(),
@@ -58,6 +60,8 @@ function playerField<K extends keyof TPlayerData>(key: K) {
 }
 
 export const playerChangeSchema = z.discriminatedUnion("key", [
+    playerField("level"),
+    playerField("spell"),
     playerField("dmgTaken"),
     playerField("dmgDealt"),
     playerField("heal"),

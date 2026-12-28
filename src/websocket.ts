@@ -1,4 +1,5 @@
 import z from "zod"
+import { reconcileSchema } from "./api.js"
 
 // REFACTOR: decide the naming, có "Event" hay ko
 
@@ -29,7 +30,7 @@ export const pickChangeEvent = z.object({
 
 
 export const playerValueSchemas = {
-    level: z.int().nullable(),
+    level: z.int().default(0),
     spell: z.int(),
     dmgTaken: z.int(),
     dmgDealt: z.int(),
@@ -127,6 +128,7 @@ export const damageBoardEvent = z.discriminatedUnion("active", [
 ])
 
 export const serverSendSchema = z.discriminatedUnion("eventType", [
+    z.object({ eventType: z.literal("bottom_layout"), data: reconcileSchema }),
     gameChangeEvent,
     campChangeEvent,
     playerChangeEvent,

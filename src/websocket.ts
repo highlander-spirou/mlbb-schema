@@ -18,9 +18,26 @@ export const pickTurn = z.object({
     value: z.int(),
 })
 
+export const pickByOrder = z.object({
+    key: z.literal("pickByOrder"),
+    value: z.tuple([z.array(z.int()), z.array(z.int())]),
+})
+
+// Draft turns are one-based; slot indexes are zero-based within each camp.
+export const pickOrder = [
+    { campId: 0, slots: [0] },
+    { campId: 1, slots: [0, 1] },
+    { campId: 0, slots: [1, 2] },
+    { campId: 1, slots: [2] },
+    { campId: 1, slots: [3] },
+    { campId: 0, slots: [3, 4] },
+    { campId: 1, slots: [4] },
+] as const
+
 export const pickChange = z.object({
     name: z.string(),
     pick: z.int(),
+    campId: z.union([z.literal(0), z.literal(1)]).optional(),
 })
 
 export const pickChangeEvent = z.object({
@@ -116,7 +133,8 @@ export const gameChangeEvent = z.object({
     data: z.discriminatedUnion("key", [
         banTurnEvent,
         banList,
-        pickTurn
+        pickTurn,
+        pickByOrder,
     ])
 })
 

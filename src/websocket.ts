@@ -1,5 +1,5 @@
 import z from "zod"
-import { reconcileSchema } from "./api.js"
+import { reconcileSchema, panelsReconcileSchema, lastBanPickSchema, sideSwapSchema } from "./api.js"
 
 // REFACTOR: decide the naming, có "Event" hay ko
 
@@ -95,6 +95,17 @@ export const campChangeEvent = z.object({
     data: z.array(campChangeSchema),
 })
 
+export const objectiveMilestoneSchema = z.object({
+    kind: z.enum(["tower", "lord", "tortoise"]),
+    campId: z.union([z.literal(0), z.literal(1)]),
+    gameTime: z.number(), // Seconds on the game clock
+})
+
+export const objectiveMilestoneEvent = z.object({
+    eventType: z.literal("objective_milestones"),
+    data: z.array(objectiveMilestoneSchema),
+})
+
 export const playerChangeEvent = z.object({
     eventType: z.literal("player_change"),
     data: z.array(playerChangeSchema),
@@ -128,9 +139,13 @@ export const damageBoardEvent = z.discriminatedUnion("active", [
 ])
 
 export const serverSendSchema = z.discriminatedUnion("eventType", [
+    z.object({ eventType: z.literal("last_ban_pick"), data: lastBanPickSchema }),
+    z.object({ eventType: z.literal("side_swap"), data: sideSwapSchema }),
     z.object({ eventType: z.literal("bottom_layout"), data: reconcileSchema }),
+    z.object({ eventType: z.literal("panels"), data: panelsReconcileSchema }),
     gameChangeEvent,
     campChangeEvent,
+    objectiveMilestoneEvent,
     playerChangeEvent,
     matchCreatedEvent,
     damageBoardEvent,
@@ -143,6 +158,7 @@ export type TGameChangeEvent = z.infer<typeof gameChangeEvent>
 export type TCampChange = z.infer<typeof campChangeSchema>
 export type TPlayerChange = z.infer<typeof playerChangeSchema>
 export type TCampChangeEvent = z.infer<typeof campChangeEvent>
+export type TObjectiveMilestone = z.infer<typeof objectiveMilestoneSchema>
 export type TPlayerChangeEvent = z.infer<typeof playerChangeEvent>
 export type TMatchCreatedEvent = z.infer<typeof matchCreatedEvent>
 export type TDamageBoardEvent = z.infer<typeof damageBoardEvent>

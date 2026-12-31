@@ -4,6 +4,15 @@ export const CreateMatchSchema = z.object({
     battleid: z.string().nullable()
 })
 
+export const championAspectSchema = z.enum(["square", "round", "portrait", "landscape"])
+export const championAvatarRequestSchema = z.object({
+    id: z.int(),
+    aspect: championAspectSchema,
+})
+export const itemImageRequestSchema = z.int()
+export type ChampionAvatarRequest = z.infer<typeof championAvatarRequestSchema>
+export type ItemImageRequest = z.infer<typeof itemImageRequestSchema>
+
 const draftSidesSchema = z.tuple([z.array(z.int()), z.array(z.int())])
 const rankedChampionSchema = z.object({ id: z.int(), name: z.string(), count: z.int() })
 export const lastBanPickSchema = z.object({

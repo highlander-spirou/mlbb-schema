@@ -48,7 +48,6 @@ export const pickChangeEvent = z.object({
 
 export const playerValueSchemas = {
     level: z.int().default(0),
-    spell: z.int(),
     dmgTaken: z.int(),
     dmgDealt: z.int(),
     heal: z.int(),
@@ -79,7 +78,6 @@ function playerField<K extends keyof TPlayerData>(key: K) {
 
 export const playerChangeSchema = z.discriminatedUnion("key", [
     playerField("level"),
-    playerField("spell"),
     playerField("dmgTaken"),
     playerField("dmgDealt"),
     playerField("heal"),
@@ -143,6 +141,17 @@ export const matchCreatedEvent = z.object({
     data: z.object({ players: z.array(z.object({ name: z.string(), role: z.string() })) }),
 })
 
+export const gameSyncSchema = z.object({
+    gameTime: z.number(),
+    mapType: z.number(),
+    state: z.enum(["ban", "pick", "adjust", "loading", "play", "end"]),
+})
+
+export const playerOneTimeDataSchema = z.object({
+    spell: z.number(),
+    runes: z.object({ main: z.number(), first: z.number(), second: z.number(), third: z.number() }),
+})
+
 export const damageBoardEvent = z.discriminatedUnion("active", [
     z.object({
         eventType: z.literal("damage_board"),
@@ -166,6 +175,10 @@ export const serverSendSchema = z.discriminatedUnion("eventType", [
     objectiveMilestoneEvent,
     playerChangeEvent,
     matchCreatedEvent,
+    matchCreatedEvent.extend({ eventType: z.literal("player_roster") }),
+    z.object({ eventType: z.literal("game_sync"), data: gameSyncSchema }),
+    z.object({ eventType: z.literal("game_clock"), data: gameSyncSchema.omit({ mapType: true }) }),
+    z.object({ eventType: z.literal("player_one_time"), data: z.record(z.string(), playerOneTimeDataSchema) }),
     damageBoardEvent,
     pickChangeEvent,
 ])
@@ -183,3 +196,5 @@ export type TDamageBoardEvent = z.infer<typeof damageBoardEvent>
 export type TPickChange = z.infer<typeof pickChange>
 export type TPickChangeEvent = z.infer<typeof pickChangeEvent>
 export type TServerSendSchema = z.infer<typeof serverSendSchema>
+export type TGameSync = z.infer<typeof gameSyncSchema>
+export type TPlayerOneTimeData = z.infer<typeof playerOneTimeDataSchema>

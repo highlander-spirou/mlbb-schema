@@ -15,6 +15,7 @@ export type ItemImageRequest = z.infer<typeof itemImageRequestSchema>
 
 const draftSidesSchema = z.tuple([z.array(z.int()), z.array(z.int())])
 const rankedChampionSchema = z.object({ id: z.int(), name: z.string(), count: z.int() })
+export const lastBanPickRequestSchema = z.object({ battleid: z.string().nullable() })
 export const lastBanPickSchema = z.object({
     lastBans: draftSidesSchema,
     lastPicks: draftSidesSchema,
@@ -22,9 +23,7 @@ export const lastBanPickSchema = z.object({
     mostPicks: z.array(rankedChampionSchema).max(10),
 })
 export const sideSwapSchema = z.object({ isSwap: z.boolean() })
-export const lastDraftStateSchema = sideSwapSchema.extend({ lastBanPick: lastBanPickSchema.nullable() })
 export type LastBanPick = z.infer<typeof lastBanPickSchema>
-export type LastDraftState = z.infer<typeof lastDraftStateSchema>
 
 export const bottomLayoutSchema = z.object({
     id: z.string(),

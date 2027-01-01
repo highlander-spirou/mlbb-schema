@@ -60,6 +60,7 @@ export const playerValueSchemas = {
     deaths: z.int(),
     assists: z.int(),
     items: z.array(z.int()),
+    gold: z.int(),
     goldMap: z.record(z.string(), z.number()),
     cc: z.int(),
     maxHp: z.int(),
@@ -90,6 +91,7 @@ export const playerChangeSchema = z.discriminatedUnion("key", [
     playerField("deaths"),
     playerField("assists"),
     playerField("items"),
+    playerField("gold"),
     playerField("goldMap"),
     playerField("cc"),
     playerField("maxHp"),
@@ -133,6 +135,7 @@ export const gameChangeEvent = z.object({
         banList,
         pickTurn,
         pickByOrder,
+        z.object({ key: z.literal("mvp"), value: z.string() }),
     ])
 })
 
